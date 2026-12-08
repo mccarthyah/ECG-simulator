@@ -6,6 +6,7 @@ extends Control
 ## the panel anchored right on wide screens and full-screen on narrow screens.
 
 signal closed
+signal credits_requested
 
 const WIDE_BREAKPOINT := 900.0
 const WIDE_WIDTH := 520.0

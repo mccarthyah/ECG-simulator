@@ -164,10 +164,11 @@ func _draw_strip(area: Rect2) -> void:
 func _sample_example(record: ExampleLibrary.ExampleRecord, lead: int, t: float) -> float:
 	var n := record.samples_per_lead
 	var t_local := fposmod(t, record.duration_s())
-	var pos := t_local * float(record.sampling_rate)
-	var i0 := int(floor(pos)) % n
+	var pos: float = t_local * float(record.sampling_rate)
+	var base_index := floorf(pos)
+	var i0 := int(base_index) % n
 	var i1 := (i0 + 1) % n
-	var frac := pos - floor(pos)
+	var frac: float = pos - base_index
 	var samples: PackedFloat32Array = record.leads[lead]
 	return lerpf(samples[i0], samples[i1], frac)
 
