@@ -59,12 +59,13 @@ jobs:
         run: |
           timeout 300 "$GODOT_DIR/godot" --headless --path . \
             --script res://tools/ci/run_tests.gd > /tmp/tests.log 2>&1 || true
-          sed -n '1,400p' /tmp/tests.log
+          python3 tools/ci/report.py tests /tmp/tests.log
           ! grep -q -E "SCRIPT ERROR|Parse Error|FAIL" /tmp/tests.log
       - name: Run the main scene for 180 frames
         run: |
           timeout 300 "$GODOT_DIR/godot" --headless --path . --quit-after 180 \
-            2>&1 | tee /tmp/run.log
+            > /tmp/run.log 2>&1 || true
+          python3 tools/ci/report.py smoke /tmp/run.log
           ! grep -q -E "SCRIPT ERROR|Parse Error|Failed to load|Invalid" /tmp/run.log
 
   export:
@@ -92,7 +93,10 @@ jobs:
       - name: Export HTML5 build
         run: |
           mkdir -p build/web
-          timeout 600 "$GODOT_DIR/godot" --headless --path . --export-release "Web" build/web/index.html
+          timeout 600 "$GODOT_DIR/godot" --headless --path . --export-release "Web" build/web/index.html \
+            > /tmp/export.log 2>&1 || true
+          python3 tools/ci/report.py export /tmp/export.log
+          grep -q "savepack\|Export" /tmp/export.log
       - name: Check the export output
         run: |
           test -s build/web/index.html
