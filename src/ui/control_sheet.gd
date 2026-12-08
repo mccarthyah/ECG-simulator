@@ -6,6 +6,7 @@ extends Control
 ## the panel anchored right on wide screens and full-screen on narrow screens.
 
 signal closed
+signal credits_requested
 
 const WIDE_BREAKPOINT := 900.0
 const WIDE_WIDTH := 520.0
@@ -55,6 +56,7 @@ func _build() -> void:
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 0)
+	column.mouse_filter = Control.MOUSE_FILTER_PASS
 	_panel.add_child(column)
 
 	# Sheet header: big, thumb-friendly close affordance.
@@ -64,8 +66,9 @@ func _build() -> void:
 	margin.add_theme_constant_override("margin_top", 10)
 	margin.add_theme_constant_override("margin_bottom", 10)
 	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_PASS
 	top.add_theme_constant_override("separation", 12)
-	var title := Widgets.label("CONTROLS", 18, ClinicalTheme.TEXT)
+	var title := Widgets.label("CONTROLS", 23, ClinicalTheme.TEXT)
 	title.add_theme_font_override("font", ClinicalTheme.FONT_SEMIBOLD)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(title)
@@ -75,9 +78,9 @@ func _build() -> void:
 	_close_button = Button.new()
 	_close_button.text = "✕ Done"
 	_close_button.focus_mode = Control.FOCUS_NONE
-	_close_button.custom_minimum_size = Vector2(104, 46)
+	_close_button.custom_minimum_size = Vector2(124, 56)
 	_close_button.tooltip_text = "Close the controls (Esc or C)"
-	_close_button.add_theme_font_size_override("font_size", 15)
+	_close_button.add_theme_font_size_override("font_size", 19)
 	_close_button.pressed.connect(close)
 	top.add_child(_close_button)
 	margin.add_child(top)
@@ -88,6 +91,7 @@ func _build() -> void:
 	_content.setup(sim)
 	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content.credits_requested.connect(func() -> void: credits_requested.emit())
 	column.add_child(_content)
 
 
@@ -95,6 +99,7 @@ func _hline() -> Control:
 	var line := ColorRect.new()
 	line.color = ClinicalTheme.BORDER
 	line.custom_minimum_size = Vector2(0, 1)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return line
 
 

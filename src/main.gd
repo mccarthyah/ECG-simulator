@@ -11,6 +11,7 @@ var _lead_bar: LeadBar
 var _audio: HeartAudio
 var _help: HelpOverlay
 var _sheet: ControlSheet
+var _about: AboutOverlay
 var _overlay: CanvasLayer
 
 
@@ -71,6 +72,10 @@ func _build() -> void:
 	_overlay.add_child(_sheet)
 	_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_header.controls_requested.connect(_sheet.toggle)
+	_about = AboutOverlay.new()
+	_overlay.add_child(_about)
+	_about.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sheet.credits_requested.connect(_about.toggle)
 
 
 func _process(delta: float) -> void:
@@ -115,12 +120,16 @@ func _handle_key(key: InputEventKey) -> void:
 			_sheet.toggle()
 		KEY_H:
 			_help.visible = not _help.visible
+		KEY_I:
+			_about.toggle()
 		KEY_P:
 			sim.sound_on = not sim.sound_on
 			sim.changed.emit()
 		KEY_ESCAPE:
 			if _sheet.is_open():
 				_sheet.close()
+			elif _about.visible:
+				_about.visible = false
 			elif _help.visible:
 				_help.visible = false
 			elif sim.focus_lead:

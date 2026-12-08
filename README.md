@@ -62,6 +62,7 @@ R-wave progression.
 | `H` | Toggle the help overlay |
 | `P` | Heartbeat audio on/off |
 | `C` | Open / close the controls panel |
+| `I` | About & credits — data sources and licences |
 
 On touch screens, tap a lead button to show it large, and open the **Controls** sheet
 (top-right button, or `C`) to adjust the model — it is full-screen on narrow windows
@@ -70,16 +71,18 @@ or the **✕ Done** button to dismiss it.
 
 ## Real patient ECGs (open licences)
 
-Every example bundled with the app (or produced by the curation tool) is from a
-source whose **licence permits commercial use with attribution** — CC BY 4.0 or
-ODC-By 1.0. The allowlist and the commercial-use checklist live in
-[`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md); examples are
-(re)generated with:
-
-```bash
-pip install wfdb pandas
-python3 tools/build_ecg_examples.py
-```
+The **Controls** panel (`C`) contains a "Real patient ECGs — PTB-XL" section:
+twenty real 12-lead recordings (MI / STTC / CD / hypertrophy / normal, 10 s at
+100 Hz) from [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/), selected by
+the curation tool and shown in the monitor with paper speed, gain and layout
+identical to the simulated rhythms. Pick "Simulated ECG" to go back. All of
+them are **CC BY 4.0** — commercial use is explicitly allowed with attribution;
+the required attribution and full provenance are shown in the app under
+**About & credits** (`I`) and travel with each record in
+`assets/data/ecg_examples/index.json`. The licence allowlist and the
+commercial-use checklist live in
+[`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md); examples are regenerated in CI
+by `.github/workflows/generate-examples.yml`.
 
 No credentialed-DUA corpora (e.g. MIMIC-IV-ECG) are ever bundled.
 

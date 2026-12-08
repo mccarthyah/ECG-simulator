@@ -26,7 +26,8 @@ class BeatDot extends Control:
 
 	func _draw() -> void:
 		var pulse := 0.0
-		if sim_ref != null and sim_ref.model.has_ventricular_beats():
+		if sim_ref != null and sim_ref.active_example == null \
+				and sim_ref.model.has_ventricular_beats():
 			var peaks := EcgSynth.build_timeline(sim_ref.model, sim_ref.sim_time, 0.1, 0.1)
 			var last := EcgSynth.last_beat(peaks, sim_ref.sim_time)
 			if last > -INF:
@@ -56,17 +57,17 @@ func _build() -> void:
 	add_theme_stylebox_override("panel", sb)
 
 	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 16)
+	bar.add_theme_constant_override("separation", 12)
 	bar.alignment = BoxContainer.ALIGNMENT_BEGIN
 	add_child(bar)
 
 	# Identity.
 	var brand := VBoxContainer.new()
 	brand.add_theme_constant_override("separation", 0)
-	var title := Widgets.label("ECG SIMULATOR", 21, ClinicalTheme.TEXT)
+	var title := Widgets.label("ECG SIMULATOR", 25, ClinicalTheme.TEXT)
 	title.add_theme_font_override("font", ClinicalTheme.FONT_BOLD)
 	brand.add_child(title)
-	brand.add_child(Widgets.label("12-lead · educational", 13, ClinicalTheme.TEXT_FAINT))
+	brand.add_child(Widgets.label("12-lead · educational", 16, ClinicalTheme.TEXT_FAINT))
 	bar.add_child(brand)
 
 	bar.add_child(_divider())
@@ -79,16 +80,16 @@ func _build() -> void:
 	var rhythm_box := VBoxContainer.new()
 	rhythm_box.add_theme_constant_override("separation", 0)
 	rhythm_box.add_child(Widgets.label("RHYTHM", 12, ClinicalTheme.TEXT_FAINT))
-	_rhythm_label = Widgets.label("Normal sinus rhythm", 18, ClinicalTheme.TEXT)
+	_rhythm_label = Widgets.label("Normal sinus rhythm", 22, ClinicalTheme.TEXT)
 	_rhythm_label.add_theme_font_override("font", ClinicalTheme.FONT_SEMIBOLD)
 	rhythm_box.add_child(_rhythm_label)
 	bar.add_child(rhythm_box)
 
 	bar.add_child(_divider())
 
-	_hr_label = _vital(bar, "HEART RATE", "72", "bpm", 32)
-	_qtc_label = _vital(bar, "QTc", "440", "ms", 24)
-	_pr_label = _vital(bar, "PR", "160", "ms", 24)
+	_hr_label = _vital(bar, "HEART RATE", "72", "bpm", 38)
+	_qtc_label = _vital(bar, "QTc", "440", "ms", 30)
+	_pr_label = _vital(bar, "PR", "160", "ms", 30)
 
 	var filler := Control.new()
 	filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -96,7 +97,7 @@ func _build() -> void:
 
 	_play_button = Button.new()
 	_play_button.text = "Pause"
-	_play_button.custom_minimum_size = Vector2(104, 38)
+	_play_button.custom_minimum_size = Vector2(116, 48)
 	_play_button.focus_mode = Control.FOCUS_NONE
 	_play_button.tooltip_text = "Pause or resume the trace (Space)"
 	_play_button.pressed.connect(func() -> void:
@@ -104,17 +105,17 @@ func _build() -> void:
 	bar.add_child(_play_button)
 	_sound_button = Button.new()
 	_sound_button.text = "Sound on"
-	_sound_button.custom_minimum_size = Vector2(112, 38)
+	_sound_button.custom_minimum_size = Vector2(128, 48)
 	_sound_button.focus_mode = Control.FOCUS_NONE
 	_sound_button.tooltip_text = "Toggle heart-sound audio (P)"
 	_sound_button.pressed.connect(_toggle_sound)
 	bar.add_child(_sound_button)
 	_controls_button = Button.new()
 	_controls_button.text = "☰ Controls"
-	_controls_button.custom_minimum_size = Vector2(124, 38)
+	_controls_button.custom_minimum_size = Vector2(140, 48)
 	_controls_button.focus_mode = Control.FOCUS_NONE
 	_controls_button.tooltip_text = "Open the control panel (C)"
-	_controls_button.add_theme_font_size_override("font_size", 15)
+	_controls_button.add_theme_font_size_override("font_size", 19)
 	_controls_button.pressed.connect(func() -> void: controls_requested.emit())
 	bar.add_child(_controls_button)
 
@@ -131,14 +132,14 @@ func _vital(parent: HBoxContainer, caption: String, value: String, unit: String,
 		font_size: int) -> Label:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
-	box.add_child(Widgets.label(caption, 12, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label(caption, 15, ClinicalTheme.TEXT_FAINT))
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 3)
 	line.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var big := Widgets.label(value, font_size, ClinicalTheme.TEXT)
 	big.add_theme_font_override("font", ClinicalTheme.FONT_MONO)
 	line.add_child(big)
-	var small := Widgets.label(unit, 13, ClinicalTheme.TEXT_FAINT)
+	var small := Widgets.label(unit, 16, ClinicalTheme.TEXT_FAINT)
 	small.size_flags_vertical = Control.SIZE_SHRINK_END
 	line.add_child(small)
 	box.add_child(line)
@@ -152,14 +153,25 @@ func _toggle_sound() -> void:
 
 
 func _sync_labels() -> void:
-	_rhythm_label.text = sim.model.preset_name
-	_hr_label.text = sim.heart_rate_text()
+	if sim.example_active():
+		_rhythm_label.text = sim.rhythm_name()
+		_hr_label.text = "--"
+		_qtc_label.text = "--"
+		_pr_label.text = "--"
+	else:
+		_rhythm_label.text = sim.model.preset_name
+		_hr_label.text = sim.heart_rate_text()
 	_play_button.text = "Pause" if sim.running else "Resume"
 	_sound_button.text = "Sound on" if sim.sound_on else "Sound off"
 
 
 func _process(_delta: float) -> void:
 	if sim == null:
+		return
+	if sim.example_active():
+		if _qtc_label.text != "--":
+			_qtc_label.text = "--"
+			_pr_label.text = "--"
 		return
 	var qtc := "%d" % int(round(sim.model.qtc_ms()))
 	if _qtc_label.text != qtc:
