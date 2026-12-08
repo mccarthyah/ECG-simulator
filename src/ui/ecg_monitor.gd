@@ -122,8 +122,8 @@ func _draw_overview() -> void:
 			draw_rect(cell.grow(1.0), Color(0.24, 0.86, 0.59, 0.9), false, 1.5)
 		_draw_lead_wave(cell, i, 1.3, 0.55)
 		var label_color := ClinicalTheme.ACCENT if selected else ClinicalTheme.TEXT_DIM
-		draw_string(ClinicalTheme.FONT_SEMIBOLD, cell.position + Vector2(7, 18),
-				EcgModel.LEAD_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14, label_color)
+		draw_string(ClinicalTheme.FONT_SEMIBOLD, cell.position + Vector2(7, 23),
+				EcgModel.LEAD_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 19, label_color)
 	draw_rect(_grid.grow(1.0), ClinicalTheme.BORDER, false, 1.0)
 
 
@@ -132,24 +132,44 @@ func _draw_strip(area: Rect2) -> void:
 	draw_rect(area.grow(1.0), ClinicalTheme.BORDER2, false, 1.0)
 	_draw_lead_wave(area, sim.selected_lead, 2.0, 1.0)
 	var label := EcgModel.LEAD_NAMES[sim.selected_lead]
-	draw_string(ClinicalTheme.FONT_SEMIBOLD, area.position + Vector2(10, 22), label,
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 20, ClinicalTheme.ACCENT)
-	if sim.model.rhythm == EcgModel.Rhythm.VENTRICULAR_FIB \
+	draw_string(ClinicalTheme.FONT_SEMIBOLD, area.position + Vector2(10, 28), label,
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 24, ClinicalTheme.ACCENT)
+	if sim.active_example != null:
+		var credit := "REAL PATIENT — PTB-XL #%s · CC BY 4.0" % sim.active_example.record_id
+		var credit_size := ClinicalTheme.FONT_MONO.get_string_size(credit,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+		draw_string(ClinicalTheme.FONT_MONO,
+				Vector2(area.position.x + area.size.x - credit_size.x - 10, area.position.y + 26),
+				credit, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, ClinicalTheme.CYAN)
+	elif sim.model.rhythm == EcgModel.Rhythm.VENTRICULAR_FIB \
 			or sim.model.rhythm == EcgModel.Rhythm.ASYSTOLE:
 		var warning := "CHECK PULSE"
 		var w := ClinicalTheme.FONT_BOLD.get_string_size(warning,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		draw_string(ClinicalTheme.FONT_BOLD,
-				area.position + Vector2(area.size.x - w - 10, 20), warning,
-				HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, ClinicalTheme.DANGER)
+				area.position + Vector2(area.size.x - w - 10, 24), warning,
+				HORIZONTAL_ALIGNMENT_LEFT, -1.0, 20, ClinicalTheme.DANGER)
 	var info := "%.0f mm/s   %.0f mm/mV" % [sim.model.paper_speed_mm_s,
 			sim.model.gain_mm_per_mv]
 	var info_size := ClinicalTheme.FONT_MONO.get_string_size(info,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
 	draw_string(ClinicalTheme.FONT_MONO,
-			area.position + Vector2(area.size.x - info_size.x - 10, area.size.y - 9),
-			info, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, ClinicalTheme.TEXT_FAINT)
+			area.position + Vector2(area.size.x - info_size.x - 10, area.size.y - 10),
+			info, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 15, ClinicalTheme.TEXT_FAINT)
 	_draw_calibration(area)
+
+
+## Linear-interpolated sample of a bundled real recording at time `t`
+## (wraps through the 10 s excerpt seamlessly).
+func _sample_example(record: ExampleLibrary.ExampleRecord, lead: int, t: float) -> float:
+	var n := record.samples_per_lead
+	var t_local := fposmod(t, record.duration_s())
+	var pos := t_local * float(record.sampling_rate)
+	var i0 := int(floor(pos)) % n
+	var i1 := (i0 + 1) % n
+	var frac := pos - floor(pos)
+	var samples: PackedFloat32Array = record.leads[lead]
+	return lerpf(samples[i0], samples[i1], frac)
 
 
 ## Sample `lead` across `area`, with "now" at the right edge.
@@ -160,13 +180,19 @@ func _draw_lead_wave(area: Rect2, lead: int, width: float, alpha: float) -> void
 	var duration := area.size.x / PX_PER_MM / paper_speed
 	var t_now := sim.sim_time
 	var t_start := t_now - duration
-	var peaks := EcgSynth.build_timeline(model, t_now, 0.0, duration + 0.6)
+	var peaks := PackedFloat32Array()
+	if sim.active_example == null:
+		peaks = EcgSynth.build_timeline(model, t_now, 0.0, duration + 0.6)
 	var baseline := area.position.y + area.size.y * 0.60
 	var points := PackedVector2Array()
 	var x := 0.0
 	while x <= area.size.x:
 		var t := t_start + x / PX_PER_MM / paper_speed
-		var mv := EcgSynth.sample_voltage(model, lead, t, peaks)
+		var mv: float
+		if sim.active_example != null:
+			mv = _sample_example(sim.active_example, lead, t)
+		else:
+			mv = EcgSynth.sample_voltage(model, lead, t, peaks)
 		points.append(Vector2(area.position.x + x, baseline - mv * gain * PX_PER_MM))
 		x += 1.0
 	if points.size() < 2:
@@ -192,4 +218,4 @@ func _draw_calibration(area: Rect2) -> void:
 	])
 	draw_polyline(pts, Color(0.55, 0.75, 1.0, 0.45), 1.3, true)
 	draw_string(ClinicalTheme.FONT_MONO, Vector2(x0, y0 - h - 6), "1 mV",
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, ClinicalTheme.TEXT_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14, ClinicalTheme.TEXT_FAINT)

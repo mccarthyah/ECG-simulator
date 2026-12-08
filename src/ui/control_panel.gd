@@ -1,8 +1,11 @@
 class_name ControlPanel
 extends PanelContainer
-## Right-hand control column: rhythm picker, physiology sliders, artefacts and
-## monitor options. All edits go through [SimState], which emits `changed` so the
-## header, monitor and these controls stay in agreement.
+## Right-hand control column: rhythm picker, physiology sliders, artefacts,
+## monitor options and the real patient examples. All edits go through
+## [SimState], which emits `changed` so the header, monitor and these controls
+## stay in agreement.
+
+signal credits_requested
 
 var sim: SimState
 
@@ -13,6 +16,8 @@ var _rhythm_title: Label
 var _st_segmented: Widgets.Segmented
 var _speed_segmented: Widgets.Segmented
 var _gain_segmented: Widgets.Segmented
+var _simulated_button: Button
+var _example_buttons: Dictionary = {}
 var _syncing := false
 
 
@@ -38,10 +43,12 @@ func _build() -> void:
 	add_child(scroll)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.mouse_filter = Control.MOUSE_FILTER_PASS
 	column.add_theme_constant_override("separation", 12)
 	scroll.add_child(column)
 
 	column.add_child(_rhythm_section())
+	column.add_child(_example_section())
 	column.add_child(_rate_section())
 	column.add_child(_axis_section())
 	column.add_child(_interval_section())
@@ -52,9 +59,17 @@ func _build() -> void:
 	column.add_child(Widgets.spacer(8))
 	var disclaimer := Widgets.label(
 		"Educational simulation only — not for clinical use.",
-		12, ClinicalTheme.WARN)
+		15, ClinicalTheme.WARN)
 	disclaimer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(disclaimer)
+	var credits := Button.new()
+	credits.text = "About & credits — sources & licences"
+	credits.focus_mode = Control.FOCUS_NONE
+	credits.custom_minimum_size = Vector2(0, 52)
+	credits.add_theme_font_size_override("font_size", 18)
+	credits.tooltip_text = "Data sources, licences and attribution (I)"
+	credits.pressed.connect(func() -> void: credits_requested.emit())
+	column.add_child(credits)
 
 
 # ---------------------------------------------------------------------------
@@ -64,11 +79,12 @@ func _build() -> void:
 func _rhythm_section() -> Control:
 	var card := Widgets.card("Rhythm")
 	var box := card.body
-	_rhythm_title = Widgets.label(sim.model.preset_name, 20, ClinicalTheme.TEXT)
+	_rhythm_title = Widgets.label(sim.model.preset_name, 25, ClinicalTheme.TEXT)
 	_rhythm_title.add_theme_font_override("font", ClinicalTheme.FONT_SEMIBOLD)
 	box.add_child(_rhythm_title)
 	var grid := GridContainer.new()
 	grid.columns = 2
+	grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	for item: Dictionary in RhythmPresets.LIST:
@@ -79,16 +95,90 @@ func _rhythm_section() -> Control:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
-		button.add_theme_font_size_override("font_size", 13)
+		button.add_theme_font_size_override("font_size", 17)
+		button.custom_minimum_size = Vector2(0, 50)
 		button.tooltip_text = "Load preset: %s" % item["name"]
 		var id: String = item["id"]
 		button.pressed.connect(func() -> void: sim.set_preset(id))
 		grid.add_child(button)
 		_rhythm_buttons[id] = button
 	box.add_child(grid)
-	_descriptions = Widgets.label("", 13, ClinicalTheme.TEXT_FAINT)
+	_descriptions = Widgets.label("", 17, ClinicalTheme.TEXT_FAINT)
 	_descriptions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_descriptions)
+	return card
+
+
+## Real, openly-licensed clinical recordings bundled with the app (CC BY 4.0,
+## see docs/DATA-SOURCES.md). Shown instead of the synthetic rhythm while one
+## is selected.
+func _example_section() -> Control:
+	var card := Widgets.card("Real patient ECGs — PTB-XL")
+	var box := card.body
+	var blurb := Widgets.label(
+		"12-lead recordings (10 s at 100 Hz), licensed CC BY 4.0 for reuse "
+		+ "including commercial use, with attribution. Educational comparison "
+		+ "only — not for diagnosis.",
+		15, ClinicalTheme.TEXT_FAINT)
+	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(blurb)
+	_simulated_button = Button.new()
+	_simulated_button.text = "Simulated ECG (the simulator)"
+	_simulated_button.toggle_mode = true
+	_simulated_button.focus_mode = Control.FOCUS_NONE
+	_simulated_button.custom_minimum_size = Vector2(0, 50)
+	_simulated_button.add_theme_font_size_override("font_size", 17)
+	_simulated_button.pressed.connect(func() -> void: sim.set_example(""))
+	box.add_child(_simulated_button)
+	if not sim.examples.ok:
+		var missing := Widgets.label("Example data unavailable in this build.",
+			15, ClinicalTheme.WARN)
+		missing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(missing)
+		return card
+	for group: Dictionary in sim.examples.grouped():
+		box.add_child(Widgets.heading(str(group["title"])))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.mouse_filter = Control.MOUSE_FILTER_PASS
+		grid.add_theme_constant_override("h_separation", 6)
+		grid.add_theme_constant_override("v_separation", 6)
+		for record: ExampleLibrary.ExampleRecord in group["items"]:
+			var button := Button.new()
+			var code := str(record.scp_codes.keys()[0]) if not record.scp_codes.is_empty() else "—"
+			button.text = "#%s · %s" % [record.record_id, code]
+			button.toggle_mode = true
+			button.focus_mode = Control.FOCUS_NONE
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.clip_text = true
+			button.custom_minimum_size = Vector2(0, 48)
+			button.add_theme_font_size_override("font_size", 17)
+			var demo := record.demographics()
+			var tooltip := ("PTB-XL #%s — SCP %s" % [record.record_id, record.scp_summary()])
+			if not demo.is_empty():
+				tooltip += " · " + demo
+			tooltip += "\nReal patient recording, CC BY 4.0 (Wagner et al.). Educational use only."
+			button.tooltip_text = tooltip
+			var id := record.id
+			button.pressed.connect(func() -> void: sim.set_example(id))
+			grid.add_child(button)
+			_example_buttons[id] = button
+		box.add_child(grid)
+	var attribution := Widgets.label(
+		"Wagner et al., PTB-XL 1.0.3, CC BY 4.0 · physionet.org/content/ptb-xl/1.0.3",
+		13, ClinicalTheme.TEXT_FAINT)
+	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(attribution)
+	var source := Button.new()
+	source.text = "Open source & licence page"
+	source.focus_mode = Control.FOCUS_NONE
+	source.custom_minimum_size = Vector2(0, 48)
+	source.add_theme_font_size_override("font_size", 16)
+	source.tooltip_text = "physionet.org/content/ptb-xl/1.0.3"
+	source.pressed.connect(func() -> void:
+		OS.shell_open("https://physionet.org/content/ptb-xl/1.0.3/"))
+	box.add_child(source)
 	return card
 
 
@@ -132,7 +222,7 @@ func _st_section() -> Control:
 	var card := Widgets.card("ST segment")
 	var box := card.body
 	_add_slider(box, "st_shift", "ST shift", -4.0, 4.0, 0.25, Widgets.fmt_mm_signed)
-	box.add_child(Widgets.label("Distribution", 14, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label("Distribution", 18, ClinicalTheme.TEXT_FAINT))
 	_st_segmented = Widgets.Segmented.new()
 	_st_segmented.add_option("Concordant", EcgModel.StPolarity.CONCORDANT)
 	_st_segmented.add_option("Discordant", EcgModel.StPolarity.DISCORDANT)
@@ -141,9 +231,11 @@ func _st_section() -> Control:
 		sim.model.st_polarity = value
 		sim.changed.emit()
 	box.add_child(_st_segmented)
-	box.add_child(Widgets.label(
+	var explainer := Widgets.label(
 		"Concordant: elevation where the T wave is upright. Discordant: ST moves "
-		+ "opposite the main QRS deflection.", 12, ClinicalTheme.TEXT_FAINT))
+		+ "opposite the main QRS deflection.", 15, ClinicalTheme.TEXT_FAINT)
+	explainer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(explainer)
 	return card
 
 
@@ -159,7 +251,7 @@ func _artefact_section() -> Control:
 func _monitor_section() -> Control:
 	var card := Widgets.card("Monitor")
 	var box := card.body
-	box.add_child(Widgets.label("Paper speed", 14, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label("Paper speed", 18, ClinicalTheme.TEXT_FAINT))
 	_speed_segmented = Widgets.Segmented.new()
 	_speed_segmented.add_option("25 mm/s", 25.0)
 	_speed_segmented.add_option("50 mm/s", 50.0)
@@ -168,7 +260,7 @@ func _monitor_section() -> Control:
 		sim.model.paper_speed_mm_s = value
 		sim.changed.emit()
 	box.add_child(_speed_segmented)
-	box.add_child(Widgets.label("Gain", 14, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label("Gain", 18, ClinicalTheme.TEXT_FAINT))
 	_gain_segmented = Widgets.Segmented.new()
 	_gain_segmented.add_option("5 mm/mV", 5.0)
 	_gain_segmented.add_option("10 mm/mV", 10.0)
@@ -289,6 +381,11 @@ func _sync() -> void:
 		var value: float = values.get(key, 0.0)
 		row.slider.set_value_no_signal(value)
 		row.value_label.text = row.formatter.call(value)
+	if _simulated_button != null:
+		_simulated_button.set_pressed_no_signal(sim.example_id.is_empty())
+	for id: String in _example_buttons:
+		var example_button: Button = _example_buttons[id]
+		example_button.set_pressed_no_signal(id == sim.example_id)
 	_st_segmented.set_selected(int(sim.model.st_polarity))
 	_speed_segmented.set_selected(_closest_index([25.0, 50.0, 12.5],
 			sim.model.paper_speed_mm_s))

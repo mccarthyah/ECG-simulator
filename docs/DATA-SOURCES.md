@@ -64,11 +64,13 @@ ODC-By attribution for the ptbdb examples (if used):
 > Example ECGs from the PTB Diagnostic ECG Database (Goldberger et al., Circulation 101(23):e215–e220, 2000; v1.0.0),
 > ODC-By 1.0, https://physionet.org/content/ptbdb/1.0.0/.
 
-## Regenerating the examples (on a networked machine)
+## Regenerating the examples (CI or any networked machine)
 
-This repo was audited in a sandbox without access to physionet.org, so the
-tool is provided but the bundled excerpts are **not committed yet**. To
-(re)generate:
+Generation runs in CI (the coding sandbox could not reach physionet.org):
+`.github/workflows/generate-examples.yml` installs `wfdb`/`pandas`, runs
+[`tools/build_ecg_examples.py`](../tools/build_ecg_examples.py), uploads the
+result as a workflow artifact, and commits it back to its own branch (never
+`main`). Manual dispatch is available for refreshes. Locally:
 
 ```bash
 pip install wfdb pandas
@@ -85,12 +87,13 @@ The tool:
    writes `signals.bin` + `index.json` with full provenance,
 4. **refuses any source not on the allowlist above** (`ALLOWED_SOURCES`).
 
-Then commit `assets/data/ecg_examples/` (≈ ≤ 2 MB) as the data merge.
+The generated excerpts (20 records, ~480 KB) are committed on the branch and
+ship inside the web export.
 
 ## Commercial checklist for shipping the examples
 
-- [ ] Every record in `index.json` has `license` ∈ {CC BY 4.0, ODC-By 1.0} and a `source_url` + `doi`.
-- [ ] In-app About/credit screen shows the attribution strings above (not just a file in the repo).
+- [x] Every record in `index.json` has `license` ∈ {CC BY 4.0, ODC-By 1.0} and a `source_url` + `doi`.
+- [x] In-app About/credit screen (`I` key / Controls sheet footer) shows the attribution strings above, and the monitor strip shows a per-record "REAL PATIENT — PTB-XL #id · CC BY 4.0" tag while an example is playing.
 - [ ] No MIMIC or credentialed-DUA content, ever.
 - [ ] If you add a new source: license reviewed, this file updated, tool allowlist updated — in the same PR.
 - [ ] Trademarks/branding: PhysioNet is a research resource; don't imply endorsement ("built using data from PhysioNet" ≠ "a PhysioNet product").

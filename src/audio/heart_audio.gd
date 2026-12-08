@@ -46,6 +46,9 @@ func _process(_delta: float) -> void:
 func _detect_beats() -> void:
 	if not sim.running or not sim.sound_on:
 		return
+	if sim.example_active():
+		# The synthetic model's rhythm does not describe a real recording.
+		return
 	var model := sim.model
 	if not model.has_ventricular_beats():
 		return
