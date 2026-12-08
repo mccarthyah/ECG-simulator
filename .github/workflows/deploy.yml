@@ -59,7 +59,7 @@ jobs:
         run: |
           timeout 300 "$GODOT_DIR/godot" --headless --path . \
             --script res://tools/ci/run_tests.gd > /tmp/tests.log 2>&1 || true
-          echo "::error::placeholder" > /dev/null
+          python3 tools/ci/report.py tests /tmp/tests.log
           ! grep -q -E "SCRIPT ERROR|Parse Error|FAIL" /tmp/tests.log
       - name: Run the main scene for 180 frames
         run: |
