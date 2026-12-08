@@ -55,12 +55,12 @@ jobs:
       - name: Import the project (generates .godot/)
         run: |
           timeout 300 "$GODOT_DIR/godot" --headless --path . --import || true
-          ls -la .godot 2>/dev/null | head
       - name: Run unit tests
         run: |
           timeout 300 "$GODOT_DIR/godot" --headless --path . \
             --script res://tools/ci/run_tests.gd > /tmp/tests.log 2>&1 || true
           python3 tools/ci/report.py tests /tmp/tests.log || true
+          ! grep -q -E "SCRIPT ERROR|Parse Error|FAIL" /tmp/tests.log
       - name: Run the main scene for 180 frames
         run: |
           timeout 300 "$GODOT_DIR/godot" --headless --path . --quit-after 180 > /tmp/run.log 2>&1 || true
