@@ -62,7 +62,8 @@ func _build() -> void:
 # ---------------------------------------------------------------------------
 
 func _rhythm_section() -> Control:
-	var box := Widgets.card("Rhythm").body
+	var card := Widgets.card("Rhythm")
+	var box := card.body
 	_rhythm_title = Widgets.label(sim.model.preset_name, 17, ClinicalTheme.TEXT)
 	_rhythm_title.add_theme_font_override("font", ClinicalTheme.FONT_SEMIBOLD)
 	box.add_child(_rhythm_title)
@@ -88,43 +89,48 @@ func _rhythm_section() -> Control:
 	_descriptions = Widgets.label("", 12, ClinicalTheme.TEXT_FAINT)
 	_descriptions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_descriptions)
-	return box
+	return card
 
 
 func _rate_section() -> Control:
-	var box := Widgets.card("Rate").body
+	var card := Widgets.card("Rate")
+	var box := card.body
 	_add_slider(box, "heart_rate", "Ventricular rate", 30.0, 220.0, 1.0, Widgets.fmt_bpm)
 	_add_slider(box, "atrial_rate", "Atrial rate", 180.0, 400.0, 5.0, Widgets.fmt_bpm)
 	_add_slider(box, "variability", "Irregularity", 0.0, 0.4, 0.01, Widgets.fmt_percent)
-	return box
+	return card
 
 
 func _axis_section() -> Control:
-	var box := Widgets.card("Electrical axis").body
+	var card := Widgets.card("Electrical axis")
+	var box := card.body
 	_add_slider(box, "p_axis", "P wave", -180.0, 180.0, 5.0, Widgets.fmt_deg)
 	_add_slider(box, "qrs_axis", "QRS complex", -180.0, 180.0, 5.0, Widgets.fmt_deg)
 	_add_slider(box, "t_axis", "T wave", -180.0, 180.0, 5.0, Widgets.fmt_deg)
-	return box
+	return card
 
 
 func _interval_section() -> Control:
-	var box := Widgets.card("Intervals").body
+	var card := Widgets.card("Intervals")
+	var box := card.body
 	_add_slider(box, "pr", "PR interval", 60.0, 400.0, 5.0, Widgets.fmt_ms)
 	_add_slider(box, "qrs", "QRS duration", 50.0, 220.0, 5.0, Widgets.fmt_ms)
 	_add_slider(box, "qt", "QT interval", 200.0, 600.0, 5.0, Widgets.fmt_ms)
-	return box
+	return card
 
 
 func _amplitude_section() -> Control:
-	var box := Widgets.card("Amplitudes").body
+	var card := Widgets.card("Amplitudes")
+	var box := card.body
 	_add_slider(box, "p_amp", "P wave", 0.0, 4.0, 0.1, Widgets.fmt_mm)
 	_add_slider(box, "qrs_amp", "QRS complex", 1.0, 25.0, 0.5, Widgets.fmt_mm)
 	_add_slider(box, "t_amp", "T wave", -6.0, 12.0, 0.25, Widgets.fmt_mm_signed)
-	return box
+	return card
 
 
 func _st_section() -> Control:
-	var box := Widgets.card("ST segment").body
+	var card := Widgets.card("ST segment")
+	var box := card.body
 	_add_slider(box, "st_shift", "ST shift", -4.0, 4.0, 0.25, Widgets.fmt_mm_signed)
 	box.add_child(Widgets.label("Distribution", 12, ClinicalTheme.TEXT_FAINT))
 	_st_segmented = Widgets.Segmented.new()
@@ -138,19 +144,21 @@ func _st_section() -> Control:
 	box.add_child(Widgets.label(
 		"Concordant: elevation where the T wave is upright. Discordant: ST moves "
 		+ "opposite the main QRS deflection.", 11, ClinicalTheme.TEXT_FAINT))
-	return box
+	return card
 
 
 func _artefact_section() -> Control:
-	var box := Widgets.card("Artefacts").body
+	var card := Widgets.card("Artefacts")
+	var box := card.body
 	_add_slider(box, "tremor", "Muscle tremor", 0.0, 1.0, 0.05, Widgets.fmt_percent)
 	_add_slider(box, "wander", "Baseline wander", 0.0, 1.0, 0.05, Widgets.fmt_percent)
 	_add_slider(box, "powerline", "50 Hz interference", 0.0, 1.0, 0.05, Widgets.fmt_percent)
-	return box
+	return card
 
 
 func _monitor_section() -> Control:
-	var box := Widgets.card("Monitor").body
+	var card := Widgets.card("Monitor")
+	var box := card.body
 	box.add_child(Widgets.label("Paper speed", 12, ClinicalTheme.TEXT_FAINT))
 	_speed_segmented = Widgets.Segmented.new()
 	_speed_segmented.add_option("25 mm/s", 25.0)
@@ -175,7 +183,7 @@ func _monitor_section() -> Control:
 	reset.pressed.connect(func() -> void: sim.reset_parameters())
 	box.add_child(Widgets.spacer(2))
 	box.add_child(reset)
-	return box
+	return card
 
 
 # ---------------------------------------------------------------------------
