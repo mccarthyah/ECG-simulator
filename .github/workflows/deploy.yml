@@ -13,7 +13,10 @@ permissions:
   issues: write
 
 concurrency:
-  group: pages
+  # Scope the group to the ref: PR runs and main deployments get separate
+  # locks (and the last push wins per ref). A bare "pages" group let an
+  # unrelated main push cancel an in-progress run from another ref.
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -56,28 +59,41 @@ jobs:
         run: |
           timeout 300 "$GODOT_DIR/godot" --headless --path . --import || true
       - name: Run unit tests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set +e
           timeout 300 "$GODOT_DIR/godot" --headless --path . \
-            --script res://tools/ci/run_tests.gd > /tmp/tests.log 2>&1 || true
+            --script res://tools/ci/run_tests.gd > /tmp/tests.log 2>&1
+          code=$?
           {
             echo '### Unit tests'
             echo '```'
             head -c 50000 /tmp/tests.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
           python3 tools/ci/report.py tests /tmp/tests.log || true
-          ! grep -q -E "SCRIPT ERROR|Parse Error|FAIL" /tmp/tests.log
+          cat /tmp/tests.log
+          [ $code -eq 0 ] && ! grep -q -E "SCRIPT ERROR|Parse Error|FAIL" /tmp/tests.log
       - name: Run the main scene for 180 frames
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          timeout 300 "$GODOT_DIR/godot" --headless --path . --quit-after 180 > /tmp/run.log 2>&1 || true
+          set +e
+          timeout 300 "$GODOT_DIR/godot" --headless --path . --quit-after 180 \
+            > /tmp/run.log 2>&1
+          code=$?
           {
             echo '### Smoke run'
             echo '```'
             head -c 50000 /tmp/run.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
           python3 tools/ci/report.py smoke /tmp/run.log || true
-          ! grep -q -E "SCRIPT ERROR|Parse Error|Failed to load|Invalid" /tmp/run.log
+          cat /tmp/run.log
+          [ $code -eq 0 ] && ! grep -q -E "SCRIPT ERROR|Parse Error|Failed to load|Invalid" /tmp/run.log
 
   export:
     name: Web export
@@ -102,18 +118,26 @@ jobs:
           cp /tmp/templates/templates/web_*.zip "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
           ls -la "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
       - name: Export HTML5 build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set +e
           mkdir -p build/web
           timeout 600 "$GODOT_DIR/godot" --headless --path . --export-release "Web" build/web/index.html \
-            > /tmp/export.log 2>&1 || true
+            > /tmp/export.log 2>&1
+          code=$?
           python3 tools/ci/report.py export /tmp/export.log || true
-          grep -q "savepack\|Export" /tmp/export.log
+          tail -n 40 /tmp/export.log
+          exit $code
       - name: Check the export output
         run: |
           test -s build/web/index.html
-          test -f build/web/ECG-Simulator.wasm
+          # Godot names the web binary after the export path (index.wasm),
+          # not after the project name — assert any non-trivial .wasm exists.
+          find build/web -maxdepth 1 -name '*.wasm' -size +1M | grep -q .
+          ls -la build/web
           du -sh build/web
-          cat build/web/index.html | head -30
+          head -30 build/web/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

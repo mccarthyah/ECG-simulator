@@ -13,3 +13,7 @@ Thumbs.db
 *.tmp
 .vscode/
 .idea/
+
+# Python bytecode
+__pycache__/
+*.pyc

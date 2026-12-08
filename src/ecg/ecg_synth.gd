@@ -415,16 +415,24 @@ static func sample_voltage(
 	if model.rhythm == EcgModel.Rhythm.VENTRICULAR_FIB:
 		return _vfib_voltage(model, lead, now)
 	var w := lead_weights(model, lead)
-	var last := last_beat(peaks, now)
+	var half_width := beat_half_width(model)
 	var v := 0.0
-	if last > -INF:
-		v += _qrs_voltage(model, now - last, w)
-		v += _t_voltage(model, now, last, w)
-		v += _st_voltage(model, lead, now, last, w)
+	# Beats superpose (everything is a sum of localised waves), so sample every
+	# peak in the window — not just the most recent one. Using only `last`
+	# teleports the QRS origin the moment `now` crosses a peak, which shows up
+	# as a step in the trace (and breaks the continuity the tests require).
+	for peak in peaks:
+		var x := now - peak
+		# Every wave is localised; skip beats too far past or too far ahead.
+		if x > half_width or x < -(half_width + 0.5):
+			continue
+		v += _qrs_voltage(model, x, w)
+		v += _t_voltage(model, now, peak, w)
+		v += _st_voltage(model, lead, now, peak, w)
 		if model.rhythm == EcgModel.Rhythm.PACEMAKER:
-			v += _spike_voltage(now, last, lead)
+			v += _spike_voltage(now, peak, lead)
 			if model.pacer_atrial_capture:
-				v += _spike_voltage(now, last - model.pr_interval_ms * 0.001, lead) * 0.45
+				v += _spike_voltage(now, peak - model.pr_interval_ms * 0.001, lead) * 0.45
 	v += _p_activity(model, now, w, peaks)
 	v += _noise(model, lead, now)
 	return v
