@@ -124,8 +124,9 @@ def download_signals(ecg_ids, records):
             print(f"  !! skipping #{ecg_id}: unexpected shape {data.shape}")
             continue
         # PTB-XL p_signal is in millivolts (per the record headers).
-        # 1 mV = 1000 µV -> int16 microvolts.
-        quantised = np.clip(np.rint(data * 1e3), -32768, 32767).astype("<i2")
+        # 1 mV = 1000 µV -> int16 microvolts. Transpose to lead-major
+        # (12 leads x 1000 samples) to match the documented layout.
+        quantised = np.clip(np.rint(data.T * 1e3), -32768, 32767).astype("<i2")
         blob += quantised.tobytes()
         scp = row.scp_codes
         import ast  # noqa: PLC0415 - local import is deliberate
