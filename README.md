@@ -56,17 +56,32 @@ R-wave progression.
 | Key | Action |
 | --- | --- |
 | `Space` | Pause / resume |
-| `C` | Open / close the controls panel |
 | `1`–`9`, `0`, `-`, `=` | Select lead (I, II, …, aVF, V1 … V6, rhythm) |
 | `A` | Enlarge the lead view |
 | `R` | Freeze ("caliper") mode: returns the scrolling trace to the first page |
 | `H` | Toggle the help overlay |
 | `P` | Heartbeat audio on/off |
+| `C` | Open / close the controls panel |
 
 On touch screens, tap a lead button to show it large, and open the **Controls** sheet
 (top-right button, or `C`) to adjust the model — it is full-screen on narrow windows
 with large tap targets, and a right-hand panel on wide ones. Tap the dimmed backdrop
 or the **✕ Done** button to dismiss it.
+
+## Real patient ECGs (open licences)
+
+Every example bundled with the app (or produced by the curation tool) is from a
+source whose **licence permits commercial use with attribution** — CC BY 4.0 or
+ODC-By 1.0. The allowlist and the commercial-use checklist live in
+[`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md); examples are
+(re)generated with:
+
+```bash
+pip install wfdb pandas
+python3 tools/build_ecg_examples.py
+```
+
+No credentialed-DUA corpora (e.g. MIMIC-IV-ECG) are ever bundled.
 
 ---
 
