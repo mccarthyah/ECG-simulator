@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Build the small set of real CC BY / ODC-By ECG excerpts bundled with the app.
 
-Run on a machine with network access to physionet.org (the CI sandbox cannot
-reach it):
+Run on any machine with network access to physionet.org (the CI runner can;
+a sandboxed coding agent may not be able to):
 
     pip install wfdb pandas
     python3 tools/build_ecg_examples.py [--per-class 4] [--out assets/data/ecg_examples]
+
+The ``generate-examples`` GitHub workflow runs exactly this on a push of this file
+or on manual dispatch and commits the result back to the branch.
 
 What it does
 ------------
 1. Downloads PTB-XL metadata (`ptbxl_database.csv`, `scp_statements.csv`).
 2. Selects clear teaching cases: the four abnormal SCP diagnostic superclasses
    (MI, STTC, CD, HYP) plus NORM controls, up to `--per-class` records each,
-   preferring records with the strongest statement likelihood and both sexes /
-   broad age range where available.
+   preferring records with the strongest statement likelihood and purity.
 3. Downloads the 100 Hz waveforms (1,000 samples per lead), scales to int16
    microvolts, and writes ``signals.bin`` (little-endian int16, records in
    index order, 12 leads x 1,000 samples each).
@@ -30,7 +32,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import struct
 import sys
 from pathlib import Path
 
@@ -111,7 +112,7 @@ def download_signals(ecg_ids, records):
         row = records.loc[ecg_id]
         record_name = row.filename_lr  # 100 Hz
         print(f"  fetching #{ecg_id}: {record_name}")
-        rec = wfdb.rdrecord(record_name, pn_dir="ptb-xl/1.0.3/")
+        rec = wfdb.rdrecord(record_name, pn_dir="ptb-xl/1.0.3")
         if list(rec.sig_name) != LEAD_ORDER:
             # Normalise to the app's lead order instead of assuming.
             order = [list(rec.sig_name).index(lead) for lead in LEAD_ORDER]
@@ -122,7 +123,10 @@ def download_signals(ecg_ids, records):
         if data.shape != (1000, 12):
             print(f"  !! skipping #{ecg_id}: unexpected shape {data.shape}")
             continue
-        quantised = np.clip(np.rint(data * 1e6), -32768, 32767).astype("<i2")
+        # PTB-XL p_signal is in millivolts (per the record headers).
+        # 1 mV = 1000 µV -> int16 microvolts. Transpose to lead-major
+        # (12 leads x 1000 samples) to match the documented layout.
+        quantised = np.clip(np.rint(data.T * 1e3), -32768, 32767).astype("<i2")
         blob += quantised.tobytes()
         scp = row.scp_codes
         import ast  # noqa: PLC0415 - local import is deliberate
@@ -138,7 +142,9 @@ def download_signals(ecg_ids, records):
                 "leads": LEAD_ORDER,
                 "scp_codes": ast.literal_eval(scp) if isinstance(scp, str) else scp,
                 "age": None if row.age != row.age else int(row.age),
-                "sex": "male" if row.sex == 1 else "female",
+                # Raw PTB-XL sex code as published in ptbxl_database.csv; we do
+                # not reinterpret it, so provenance never misstates demographics.
+                "sex_code": None if row.sex != row.sex else int(row.sex),
                 "licence": source["license"],
                 "doi": source["doi"],
                 "source_url": source["source_url"],
