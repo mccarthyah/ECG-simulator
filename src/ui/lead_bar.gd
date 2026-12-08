@@ -30,7 +30,7 @@ func _build() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	add_child(row)
-	row.add_child(Widgets.label("LEADS", 10, ClinicalTheme.TEXT_FAINT))
+	row.add_child(Widgets.label("LEADS", 12, ClinicalTheme.TEXT_FAINT))
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(4, 0)
 	row.add_child(spacer)
@@ -39,8 +39,8 @@ func _build() -> void:
 		button.text = EcgModel.LEAD_NAMES[i]
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
-		button.custom_minimum_size = Vector2(38, 28)
-		button.add_theme_font_size_override("font_size", 12)
+		button.custom_minimum_size = Vector2(46, 34)
+		button.add_theme_font_size_override("font_size", 14)
 		var index := i
 		button.pressed.connect(func() -> void: sim.select_lead(index))
 		row.add_child(button)
@@ -52,8 +52,8 @@ func _build() -> void:
 	_focus_button.text = "Enlarge"
 	_focus_button.toggle_mode = true
 	_focus_button.focus_mode = Control.FOCUS_NONE
-	_focus_button.custom_minimum_size = Vector2(84, 28)
-	_focus_button.add_theme_font_size_override("font_size", 12)
+	_focus_button.custom_minimum_size = Vector2(100, 34)
+	_focus_button.add_theme_font_size_override("font_size", 14)
 	_focus_button.tooltip_text = "Show only the selected lead (A)"
 	_focus_button.pressed.connect(func() -> void:
 		sim.focus_lead = not sim.focus_lead

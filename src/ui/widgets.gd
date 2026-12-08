@@ -26,7 +26,7 @@ class Segmented extends HBoxContainer:
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 12)
+		button.add_theme_font_size_override("font_size", 14)
 		var index := buttons.size()
 		button.pressed.connect(func() -> void: _choose(index))
 		add_child(button)
@@ -68,7 +68,7 @@ class Card extends PanelContainer:
 		add_child(body)
 
 
-static func label(text: String, size: int = 13, color: Color = ClinicalTheme.TEXT_DIM) -> Label:
+static func label(text: String, size: int = 15, color: Color = ClinicalTheme.TEXT_DIM) -> Label:
 	var node := Label.new()
 	node.text = text
 	node.add_theme_font_size_override("font_size", size)
@@ -77,7 +77,7 @@ static func label(text: String, size: int = 13, color: Color = ClinicalTheme.TEX
 
 
 static func heading(text: String) -> Label:
-	return label(text.to_upper(), 11, ClinicalTheme.TEXT_FAINT)
+	return label(text.to_upper(), 13, ClinicalTheme.TEXT_FAINT)
 
 
 static func spacer(height: float = 6.0) -> Control:
@@ -98,9 +98,9 @@ static func slider_row(
 	var row := SliderRow.new()
 	row.add_theme_constant_override("separation", 1)
 	var top := HBoxContainer.new()
-	var title_label := label(title, 13, ClinicalTheme.TEXT_DIM)
+	var title_label := label(title, 15, ClinicalTheme.TEXT_DIM)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.value_label = label(formatter.call(value), 13, ClinicalTheme.TEXT)
+	row.value_label = label(formatter.call(value), 15, ClinicalTheme.TEXT)
 	row.value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.value_label.add_theme_font_override("font", ClinicalTheme.FONT_MONO)
 	top.add_child(title_label)
@@ -111,7 +111,7 @@ static func slider_row(
 	row.slider.max_value = max_value
 	row.slider.step = step
 	row.slider.value = value
-	row.slider.custom_minimum_size = Vector2(0, 16)
+	row.slider.custom_minimum_size = Vector2(0, 20)
 	row.slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.slider.focus_mode = Control.FOCUS_NONE
 	row.formatter = formatter

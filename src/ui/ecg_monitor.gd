@@ -122,8 +122,8 @@ func _draw_overview() -> void:
 			draw_rect(cell.grow(1.0), Color(0.24, 0.86, 0.59, 0.9), false, 1.5)
 		_draw_lead_wave(cell, i, 1.3, 0.55)
 		var label_color := ClinicalTheme.ACCENT if selected else ClinicalTheme.TEXT_DIM
-		draw_string(ClinicalTheme.FONT_SEMIBOLD, cell.position + Vector2(7, 16),
-				EcgModel.LEAD_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, label_color)
+		draw_string(ClinicalTheme.FONT_SEMIBOLD, cell.position + Vector2(7, 18),
+				EcgModel.LEAD_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14, label_color)
 	draw_rect(_grid.grow(1.0), ClinicalTheme.BORDER, false, 1.0)
 
 
@@ -132,23 +132,23 @@ func _draw_strip(area: Rect2) -> void:
 	draw_rect(area.grow(1.0), ClinicalTheme.BORDER2, false, 1.0)
 	_draw_lead_wave(area, sim.selected_lead, 2.0, 1.0)
 	var label := EcgModel.LEAD_NAMES[sim.selected_lead]
-	draw_string(ClinicalTheme.FONT_SEMIBOLD, area.position + Vector2(10, 20), label,
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, ClinicalTheme.ACCENT)
+	draw_string(ClinicalTheme.FONT_SEMIBOLD, area.position + Vector2(10, 22), label,
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 20, ClinicalTheme.ACCENT)
 	if sim.model.rhythm == EcgModel.Rhythm.VENTRICULAR_FIB \
 			or sim.model.rhythm == EcgModel.Rhythm.ASYSTOLE:
 		var warning := "CHECK PULSE"
 		var w := ClinicalTheme.FONT_BOLD.get_string_size(warning,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		draw_string(ClinicalTheme.FONT_BOLD,
 				area.position + Vector2(area.size.x - w - 10, 20), warning,
-				HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, ClinicalTheme.DANGER)
+				HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, ClinicalTheme.DANGER)
 	var info := "%.0f mm/s   %.0f mm/mV" % [sim.model.paper_speed_mm_s,
 			sim.model.gain_mm_per_mv]
 	var info_size := ClinicalTheme.FONT_MONO.get_string_size(info,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
 	draw_string(ClinicalTheme.FONT_MONO,
 			area.position + Vector2(area.size.x - info_size.x - 10, area.size.y - 9),
-			info, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 11, ClinicalTheme.TEXT_FAINT)
+			info, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, ClinicalTheme.TEXT_FAINT)
 	_draw_calibration(area)
 
 
@@ -192,4 +192,4 @@ func _draw_calibration(area: Rect2) -> void:
 	])
 	draw_polyline(pts, Color(0.55, 0.75, 1.0, 0.45), 1.3, true)
 	draw_string(ClinicalTheme.FONT_MONO, Vector2(x0, y0 - h - 6), "1 mV",
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10, ClinicalTheme.TEXT_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, ClinicalTheme.TEXT_FAINT)

@@ -34,26 +34,26 @@ func _ready() -> void:
 	sb.content_margin_top = 18.0
 	sb.content_margin_bottom = 18.0
 	panel.add_theme_stylebox_override("panel", sb)
-	panel.custom_minimum_size = Vector2(460, 0)
+	panel.custom_minimum_size = Vector2(520, 0)
 	center.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	panel.add_child(column)
-	var title := Widgets.label("Keyboard shortcuts", 18, ClinicalTheme.TEXT)
+	var title := Widgets.label("Keyboard shortcuts", 22, ClinicalTheme.TEXT)
 	title.add_theme_font_override("font", ClinicalTheme.FONT_SEMIBOLD)
 	column.add_child(title)
 	for row in ROWS:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 14)
-		var key := Widgets.label(row[0], 13, ClinicalTheme.ACCENT)
+		var key := Widgets.label(row[0], 15, ClinicalTheme.ACCENT)
 		key.add_theme_font_override("font", ClinicalTheme.FONT_MONO)
 		key.custom_minimum_size = Vector2(140, 0)
 		line.add_child(key)
-		line.add_child(Widgets.label(row[1], 13, ClinicalTheme.TEXT_DIM))
+		line.add_child(Widgets.label(row[1], 15, ClinicalTheme.TEXT_DIM))
 		column.add_child(line)
 	column.add_child(Widgets.spacer(4))
 	var note := Widgets.label(
 		"Educational use only. Not a medical device: do not use for diagnosis.",
-		11, ClinicalTheme.WARN)
+		12, ClinicalTheme.WARN)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(note)

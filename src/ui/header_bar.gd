@@ -60,32 +60,32 @@ func _build() -> void:
 	# Identity.
 	var brand := VBoxContainer.new()
 	brand.add_theme_constant_override("separation", 0)
-	var title := Widgets.label("ECG SIMULATOR", 17, ClinicalTheme.TEXT)
+	var title := Widgets.label("ECG SIMULATOR", 21, ClinicalTheme.TEXT)
 	title.add_theme_font_override("font", ClinicalTheme.FONT_BOLD)
 	brand.add_child(title)
-	brand.add_child(Widgets.label("12-lead · educational", 11, ClinicalTheme.TEXT_FAINT))
+	brand.add_child(Widgets.label("12-lead · educational", 13, ClinicalTheme.TEXT_FAINT))
 	bar.add_child(brand)
 
 	bar.add_child(_divider())
 
 	_beat = BeatDot.new()
 	_beat.sim_ref = sim
-	_beat.custom_minimum_size = Vector2(34, 34)
+	_beat.custom_minimum_size = Vector2(40, 40)
 	_beat.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(_beat)
 	var rhythm_box := VBoxContainer.new()
 	rhythm_box.add_theme_constant_override("separation", 0)
-	rhythm_box.add_child(Widgets.label("RHYTHM", 10, ClinicalTheme.TEXT_FAINT))
-	_rhythm_label = Widgets.label("Normal sinus rhythm", 15, ClinicalTheme.TEXT)
+	rhythm_box.add_child(Widgets.label("RHYTHM", 12, ClinicalTheme.TEXT_FAINT))
+	_rhythm_label = Widgets.label("Normal sinus rhythm", 18, ClinicalTheme.TEXT)
 	_rhythm_label.add_theme_font_override("font", ClinicalTheme.FONT_SEMIBOLD)
 	rhythm_box.add_child(_rhythm_label)
 	bar.add_child(rhythm_box)
 
 	bar.add_child(_divider())
 
-	_hr_label = _vital(bar, "HEART RATE", "72", "bpm", 26)
-	_qtc_label = _vital(bar, "QTc", "440", "ms", 20)
-	_pr_label = _vital(bar, "PR", "160", "ms", 20)
+	_hr_label = _vital(bar, "HEART RATE", "72", "bpm", 32)
+	_qtc_label = _vital(bar, "QTc", "440", "ms", 24)
+	_pr_label = _vital(bar, "PR", "160", "ms", 24)
 
 	var filler := Control.new()
 	filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -93,7 +93,7 @@ func _build() -> void:
 
 	_play_button = Button.new()
 	_play_button.text = "Pause"
-	_play_button.custom_minimum_size = Vector2(88, 32)
+	_play_button.custom_minimum_size = Vector2(104, 38)
 	_play_button.focus_mode = Control.FOCUS_NONE
 	_play_button.tooltip_text = "Pause or resume the trace (Space)"
 	_play_button.pressed.connect(func() -> void:
@@ -101,7 +101,7 @@ func _build() -> void:
 	bar.add_child(_play_button)
 	_sound_button = Button.new()
 	_sound_button.text = "Sound on"
-	_sound_button.custom_minimum_size = Vector2(94, 32)
+	_sound_button.custom_minimum_size = Vector2(112, 38)
 	_sound_button.focus_mode = Control.FOCUS_NONE
 	_sound_button.tooltip_text = "Toggle heart-sound audio (P)"
 	_sound_button.pressed.connect(_toggle_sound)
@@ -111,7 +111,7 @@ func _build() -> void:
 func _divider() -> Control:
 	var line := ColorRect.new()
 	line.color = ClinicalTheme.BORDER
-	line.custom_minimum_size = Vector2(1, 36)
+	line.custom_minimum_size = Vector2(1, 44)
 	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return line
 
@@ -120,14 +120,14 @@ func _vital(parent: HBoxContainer, caption: String, value: String, unit: String,
 		font_size: int) -> Label:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
-	box.add_child(Widgets.label(caption, 10, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label(caption, 12, ClinicalTheme.TEXT_FAINT))
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 3)
 	line.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var big := Widgets.label(value, font_size, ClinicalTheme.TEXT)
 	big.add_theme_font_override("font", ClinicalTheme.FONT_MONO)
 	line.add_child(big)
-	var small := Widgets.label(unit, 11, ClinicalTheme.TEXT_FAINT)
+	var small := Widgets.label(unit, 13, ClinicalTheme.TEXT_FAINT)
 	small.size_flags_vertical = Control.SIZE_SHRINK_END
 	line.add_child(small)
 	box.add_child(line)
