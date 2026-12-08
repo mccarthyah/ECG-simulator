@@ -63,24 +63,28 @@ func _add_voice(delay: float, amplitude: float) -> void:
 
 ## Mix all active thumps into `frames` samples. A thump is a decaying 55 Hz
 ## sine (the audible body of S1/S2) with a short noise burst for the "chuff".
+## Each voice tracks its own start time relative to the buffer being filled, so
+## a thump that begins mid-buffer is rendered correctly and voices are dropped
+## once their sound has fully played out.
 func _render(frames: int) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	out.resize(frames)
-	var length := int(THUMP_LENGTH * SAMPLE_RATE)
+	var consumed := float(frames) / SAMPLE_RATE
 	var active: Array[Dictionary] = []
 	for voice in _voices:
-		var delay_frames := int(float(voice["delay"]) * SAMPLE_RATE)
+		var delay: float = voice["delay"]  # seconds until the thump starts (goes negative as it plays)
 		var amp: float = voice["amp"]
-		if delay_frames >= frames:
-			voice["delay"] = float(voice["delay"]) - float(frames) / SAMPLE_RATE
-			active.append(voice)
-			continue
-		var start := delay_frames
-		var count := mini(length, frames - start)
-		for i in count:
-			var t := float(i) / SAMPLE_RATE
+		for i in frames:
+			var t := float(i) / SAMPLE_RATE - delay
+			if t < 0.0 or t >= THUMP_LENGTH:
+				continue
 			var env := exp(-t * 34.0) * (1.0 - exp(-t * 300.0))
 			var body := sin(TAU * 58.0 * t) * 0.8 + sin(TAU * 124.0 * t) * 0.25
 			var click := sin(TAU * 900.0 * t) * exp(-t * 220.0) * 0.12
-			out[start + i] += Vector2.ONE * (body + click) * env * amp
+			out[i] += Vector2.ONE * (body + click) * env * amp
+		voice["delay"] = delay - consumed
+		# Keep the voice only while it has not fully played out.
+		if float(voice["delay"]) > -THUMP_LENGTH:
+			active.append(voice)
+	_voices = active
 	return out
