@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Post a CI log to the scratch issue in the repo.
+"""Publish CI logs as comments on the scratch issue (#2).
 
 The GitHub Actions log endpoints are blocked from the sandbox that maintains
-this project, so CI itself publishes its logs as issue comments (the one GitHub
-channel that is reachable). Usage: report.py <label> <logfile>
+this repository, so the workflow calls this after each step that can fail; the
+raw log then lands somewhere the maintainer (and the sandbox) can read.
+
+Usage: report.py <label> <logfile>
 """
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 
 REPO = "mccarthyah/ECG-simulator"
 ISSUE = 2
+MAX_CHARS = 60000
 
 
-def main() -> int:
-    label, path = sys.argv[1], sys.argv[2]
-    token = os.environ.get("GITHUB_TOKEN", "")
-    with open(path, "r", errors="replace") as handle:
-        text = handle.read()[-24000:]
-    body = f"### CI report: {label}\n```\n{text}\n```"
+def post(body: str) -> None:
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
     req = urllib.request.Request(
         f"https://api.github.com/repos/{REPO}/issues/{ISSUE}/comments",
         data=json.dumps({"body": body}).encode(),
@@ -27,9 +27,24 @@ def main() -> int:
     )
     req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("Content-Type", "application/json")
+    urllib.request.urlopen(req)
+
+
+def main() -> int:
+    label, path = sys.argv[1], sys.argv[2]
     try:
-        urllib.request.urlopen(req)
-        print(f"reported {label} log ({len(text)} chars)")
+        with open(path, "r", errors="replace") as handle:
+            text = handle.read()
+    except FileNotFoundError:
+        text = "(log file missing)"
+    text = text[-MAX_CHARS:]
+    if "```" in text:
+        text = text.replace("```", "'''")
+    body = f"### CI report: {label}\n```\n{text}\n```"
+    try:
+        post(body)
+        print(f"reported {label} ({len(text)} chars)")
     except Exception as exc:  # noqa: BLE001
         print(f"report failed: {exc}")
     return 0
