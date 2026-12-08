@@ -132,9 +132,12 @@ jobs:
       - name: Check the export output
         run: |
           test -s build/web/index.html
-          test -f build/web/ECG-Simulator.wasm
+          # Godot names the web binary after the export path (index.wasm),
+          # not after the project name — assert any non-trivial .wasm exists.
+          find build/web -maxdepth 1 -name '*.wasm' -size +1M | grep -q .
+          ls -la build/web
           du -sh build/web
-          cat build/web/index.html | head -30
+          head -30 build/web/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
