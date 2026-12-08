@@ -60,7 +60,7 @@ func _build() -> void:
 	left.add_child(_lead_bar)
 
 	var rail := MarginContainer.new()
-	rail.custom_minimum_size = Vector2(360, 0)
+	rail.custom_minimum_size = Vector2(390, 0)
 	rail.add_theme_constant_override("margin_left", 1)
 	body.add_child(rail)
 	_panel = ControlPanel.new()

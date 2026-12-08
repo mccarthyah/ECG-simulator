@@ -52,7 +52,7 @@ func _build() -> void:
 	column.add_child(Widgets.spacer(8))
 	var disclaimer := Widgets.label(
 		"Educational simulation only — not for clinical use.",
-		11, ClinicalTheme.WARN)
+		12, ClinicalTheme.WARN)
 	disclaimer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(disclaimer)
 
@@ -64,7 +64,7 @@ func _build() -> void:
 func _rhythm_section() -> Control:
 	var card := Widgets.card("Rhythm")
 	var box := card.body
-	_rhythm_title = Widgets.label(sim.model.preset_name, 17, ClinicalTheme.TEXT)
+	_rhythm_title = Widgets.label(sim.model.preset_name, 20, ClinicalTheme.TEXT)
 	_rhythm_title.add_theme_font_override("font", ClinicalTheme.FONT_SEMIBOLD)
 	box.add_child(_rhythm_title)
 	var grid := GridContainer.new()
@@ -79,14 +79,14 @@ func _rhythm_section() -> Control:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
-		button.add_theme_font_size_override("font_size", 12)
+		button.add_theme_font_size_override("font_size", 13)
 		button.tooltip_text = "Load preset: %s" % item["name"]
 		var id: String = item["id"]
 		button.pressed.connect(func() -> void: sim.set_preset(id))
 		grid.add_child(button)
 		_rhythm_buttons[id] = button
 	box.add_child(grid)
-	_descriptions = Widgets.label("", 12, ClinicalTheme.TEXT_FAINT)
+	_descriptions = Widgets.label("", 13, ClinicalTheme.TEXT_FAINT)
 	_descriptions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_descriptions)
 	return card
@@ -132,7 +132,7 @@ func _st_section() -> Control:
 	var card := Widgets.card("ST segment")
 	var box := card.body
 	_add_slider(box, "st_shift", "ST shift", -4.0, 4.0, 0.25, Widgets.fmt_mm_signed)
-	box.add_child(Widgets.label("Distribution", 12, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label("Distribution", 14, ClinicalTheme.TEXT_FAINT))
 	_st_segmented = Widgets.Segmented.new()
 	_st_segmented.add_option("Concordant", EcgModel.StPolarity.CONCORDANT)
 	_st_segmented.add_option("Discordant", EcgModel.StPolarity.DISCORDANT)
@@ -143,7 +143,7 @@ func _st_section() -> Control:
 	box.add_child(_st_segmented)
 	box.add_child(Widgets.label(
 		"Concordant: elevation where the T wave is upright. Discordant: ST moves "
-		+ "opposite the main QRS deflection.", 11, ClinicalTheme.TEXT_FAINT))
+		+ "opposite the main QRS deflection.", 12, ClinicalTheme.TEXT_FAINT))
 	return card
 
 
@@ -159,7 +159,7 @@ func _artefact_section() -> Control:
 func _monitor_section() -> Control:
 	var card := Widgets.card("Monitor")
 	var box := card.body
-	box.add_child(Widgets.label("Paper speed", 12, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label("Paper speed", 14, ClinicalTheme.TEXT_FAINT))
 	_speed_segmented = Widgets.Segmented.new()
 	_speed_segmented.add_option("25 mm/s", 25.0)
 	_speed_segmented.add_option("50 mm/s", 50.0)
@@ -168,7 +168,7 @@ func _monitor_section() -> Control:
 		sim.model.paper_speed_mm_s = value
 		sim.changed.emit()
 	box.add_child(_speed_segmented)
-	box.add_child(Widgets.label("Gain", 12, ClinicalTheme.TEXT_FAINT))
+	box.add_child(Widgets.label("Gain", 14, ClinicalTheme.TEXT_FAINT))
 	_gain_segmented = Widgets.Segmented.new()
 	_gain_segmented.add_option("5 mm/mV", 5.0)
 	_gain_segmented.add_option("10 mm/mV", 10.0)
