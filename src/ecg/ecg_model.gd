@@ -49,9 +49,15 @@ const MONITOR_LEADS: PackedStringArray = [
 var rhythm: Rhythm = Rhythm.NSR
 ## Ventricular rate. For flutter and complete AV block the atrial rate is
 ## carried separately in [member atrial_rate_bpm].
+## Clinical envelopes (adult, teaching reference): 20-40 ventricular escape,
+## 40-60 junctional escape, 60-100 normal sinus, 100+ tachycardia,
+## 100-250 VT (above 250 is ventricular flutter). Slider: 20-250 bpm.
 var bpm: float = 72.0
 var irregular_rhythm: bool = false
 var rhythm_variability: float = 0.12
+## Atrial rate, read only by the rhythms with an independent atrial process:
+## complete heart block (P-wave march; sinus/CHB ~ 60-100, can range 40-150)
+## and atrial flutter (sawtooth; 250-350 typical, ~300 classic). Slider: 40-360.
 var atrial_rate_bpm: float = 300.0
 var flutter_conduction: int = 4
 var escape_rhythm: EscapeRhythm = EscapeRhythm.JUNCTIONAL
