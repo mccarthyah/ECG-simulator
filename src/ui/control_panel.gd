@@ -185,8 +185,8 @@ func _example_section() -> Control:
 func _rate_section() -> Control:
 	var card := Widgets.card("Rate")
 	var box := card.body
-	_add_slider(box, "heart_rate", "Ventricular rate", 30.0, 220.0, 1.0, Widgets.fmt_bpm)
-	_add_slider(box, "atrial_rate", "Atrial rate", 180.0, 400.0, 5.0, Widgets.fmt_bpm)
+	_add_slider(box, "heart_rate", "Ventricular rate", 30.0, 200.0, 1.0, Widgets.fmt_bpm)
+	_add_slider(box, "atrial_rate", "Atrial rate", 180.0, 340.0, 5.0, Widgets.fmt_bpm)
 	_add_slider(box, "variability", "Irregularity", 0.0, 0.4, 0.01, Widgets.fmt_percent)
 	return card
 
@@ -203,9 +203,9 @@ func _axis_section() -> Control:
 func _interval_section() -> Control:
 	var card := Widgets.card("Intervals")
 	var box := card.body
-	_add_slider(box, "pr", "PR interval", 60.0, 400.0, 5.0, Widgets.fmt_ms)
-	_add_slider(box, "qrs", "QRS duration", 50.0, 220.0, 5.0, Widgets.fmt_ms)
-	_add_slider(box, "qt", "QT interval", 200.0, 600.0, 5.0, Widgets.fmt_ms)
+	_add_slider(box, "pr", "PR interval", 80.0, 320.0, 5.0, Widgets.fmt_ms)
+	_add_slider(box, "qrs", "QRS duration", 60.0, 200.0, 5.0, Widgets.fmt_ms)
+	_add_slider(box, "qt", "QT interval", 250.0, 550.0, 5.0, Widgets.fmt_ms)
 	return card
 
 
@@ -213,8 +213,8 @@ func _amplitude_section() -> Control:
 	var card := Widgets.card("Amplitudes")
 	var box := card.body
 	_add_slider(box, "p_amp", "P wave", 0.0, 4.0, 0.1, Widgets.fmt_mm)
-	_add_slider(box, "qrs_amp", "QRS complex", 1.0, 25.0, 0.5, Widgets.fmt_mm)
-	_add_slider(box, "t_amp", "T wave", -6.0, 12.0, 0.25, Widgets.fmt_mm_signed)
+	_add_slider(box, "qrs_amp", "QRS complex", 0.0, 20.0, 0.5, Widgets.fmt_mm)
+	_add_slider(box, "t_amp", "T wave", -4.0, 6.0, 0.25, Widgets.fmt_mm_signed)
 	return card
 
 
