@@ -16,6 +16,8 @@ on:
         required: true
         default: "4"
   push:
+    branches-ignore:
+      - main
     paths:
       - '.github/workflows/generate-examples.yml'
       - 'tools/build_ecg_examples.py'
@@ -59,6 +61,7 @@ jobs:
           { echo '### Generated ECG examples'; echo '```'; du -h assets/data/ecg_examples/signals.bin; python3 -c "import json; d=json.load(open('assets/data/ecg_examples/index.json')); print('records:', d['record_count']); [print('-', r['id'], r['record_id'], r['scp_codes'], '|', r['licence']) for r in d['records']]"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit examples to this branch
+        if: github.ref != 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
