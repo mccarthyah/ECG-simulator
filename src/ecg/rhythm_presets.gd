@@ -42,12 +42,12 @@ static func apply(model: EcgModel, id: String) -> void:
 	_apply_baseline(model)
 	match id:
 		"nsr":
-			_set(model, "Normal sinus rhythm",
+			_set_preset(model, "Normal sinus rhythm",
 				"Rate 72 bpm. Normal axis, intervals and amplitudes.")
 		"brady":
 			model.rhythm = EcgModel.Rhythm.SINUS_BRADY
 			model.bpm = 46.0
-			_set(model, "Sinus bradycardia",
+			_set_preset(model, "Sinus bradycardia",
 				"Sinus rhythm below 60 bpm. Long R-R intervals, QT may lengthen.")
 		"tachy":
 			model.rhythm = EcgModel.Rhythm.SINUS_TACHY
@@ -55,14 +55,14 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.pr_interval_ms = 140.0
 			model.qt_interval_ms = 300.0
 			model.p_amplitude_mm = 1.8
-			_set(model, "Sinus tachycardia",
+			_set_preset(model, "Sinus tachycardia",
 				"Sinus rhythm above 100 bpm. Shortened R-R and QT intervals.")
 		"arrhy":
 			model.rhythm = EcgModel.Rhythm.SINUS_ARRHYTHMIA
 			model.bpm = 68.0
 			model.irregular_rhythm = true
 			model.rhythm_variability = 0.18
-			_set(model, "Sinus arrhythmia",
+			_set_preset(model, "Sinus arrhythmia",
 				"Normal sinus beats with respiratory variation in R-R interval.")
 		"flutter":
 			model.rhythm = EcgModel.Rhythm.ATRIAL_FLUTTER
@@ -72,7 +72,7 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.p_amplitude_mm = 2.2
 			model.qrs_amplitude_mm = 11.0
 			model.p_axis_deg = 90.0
-			_set(model, "Atrial flutter",
+			_set_preset(model, "Atrial flutter",
 				"Sawtooth flutter waves at 300 bpm with 4:1 conduction (ventricular rate 75).")
 		"afib":
 			model.rhythm = EcgModel.Rhythm.ATRIAL_FIB
@@ -82,7 +82,7 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.p_amplitude_mm = 0.0
 			model.qrs_amplitude_mm = 10.0
 			model.baseline_wander = 0.25
-			_set(model, "Atrial fibrillation",
+			_set_preset(model, "Atrial fibrillation",
 				"No P waves, fine fibrillatory baseline and an irregularly irregular R-R interval.")
 		"svt":
 			model.rhythm = EcgModel.Rhythm.SVT
@@ -92,7 +92,7 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.qrs_duration_ms = 80.0
 			model.qt_interval_ms = 270.0
 			model.qrs_amplitude_mm = 9.0
-			_set(model, "Supraventricular tachycardia",
+			_set_preset(model, "Supraventricular tachycardia",
 				"Narrow-complex tachycardia at 176 bpm; P waves are hidden in the T waves.")
 		"chb":
 			model.rhythm = EcgModel.Rhythm.COMPLETE_HEART_BLOCK
@@ -102,7 +102,7 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.qrs_duration_ms = 96.0
 			model.qt_interval_ms = 480.0
 			model.p_amplitude_mm = 1.6
-			_set(model, "Complete heart block",
+			_set_preset(model, "Complete heart block",
 				"P waves march independently at 78 bpm; a junctional escape rhythm "
 				+ "drives the ventricles at 42 bpm.")
 		"paced":
@@ -115,7 +115,7 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.qrs_amplitude_mm = 11.0
 			model.qrs_axis_deg = -30.0
 			model.t_axis_deg = 90.0
-			_set(model, "Pacemaker rhythm",
+			_set_preset(model, "Pacemaker rhythm",
 				"A-V sequential pacing: atrial and ventricular pacing spikes precede each beat.")
 		"vt":
 			model.rhythm = EcgModel.Rhythm.VENTRICULAR_TACHY
@@ -126,7 +126,7 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.qrs_axis_deg = -55.0
 			model.t_axis_deg = 120.0
 			model.p_amplitude_mm = 0.0
-			_set(model, "Ventricular tachycardia",
+			_set_preset(model, "Ventricular tachycardia",
 				"Wide-complex tachycardia at 188 bpm with a left axis and dissociated P waves.")
 		"vfib":
 			model.rhythm = EcgModel.Rhythm.VENTRICULAR_FIB
@@ -134,7 +134,7 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.qrs_amplitude_mm = 6.0
 			model.p_amplitude_mm = 0.0
 			model.muscle_tremor = 0.15
-			_set(model, "Ventricular fibrillation",
+			_set_preset(model, "Ventricular fibrillation",
 				"Chaotic coarse fibrillation: no identifiable QRS complexes, no palpable pulse.")
 		"asystole":
 			model.rhythm = EcgModel.Rhythm.ASYSTOLE
@@ -143,13 +143,13 @@ static func apply(model: EcgModel, id: String) -> void:
 			model.qrs_amplitude_mm = 0.0
 			model.t_amplitude_mm = 0.0
 			model.baseline_wander = 0.3
-			_set(model, "Asystole", "No electrical activity: flat line with baseline drift only.")
+			_set_preset(model, "Asystole", "No electrical activity: flat line with baseline drift only.")
 		_:
-			_set(model, "Normal sinus rhythm",
+			_set_preset(model, "Normal sinus rhythm",
 				"Rate 72 bpm. Normal axis, intervals and amplitudes.")
 
 
-static func _set(model: EcgModel, name: String, description: String) -> void:
+static func _set_preset(model: EcgModel, name: String, description: String) -> void:
 	model.preset_name = name
 	model.preset_description = description
 
