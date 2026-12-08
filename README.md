@@ -112,7 +112,7 @@ Requirements: [Godot 4.4.x](https://godotengine.org/download) (standard build; u
 
 ## Deploy
 
-GitHub Actions (`.github/workflows/deploy-pages.yml`) does the whole thing on every push
+GitHub Actions (`.github/workflows/deploy.yml`) does the whole thing on every push
 to `main`:
 
 1. Lint every GDScript file with `gdlint` (fail fast on syntax problems).

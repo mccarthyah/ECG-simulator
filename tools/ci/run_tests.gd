@@ -45,7 +45,9 @@ func _test_model_defaults() -> void:
 	var model := EcgModel.new()
 	check(model.has_ventricular_beats(), "NSR produces ventricular beats")
 	check(model.has_p_waves(), "NSR produces P waves")
-	check(approx(model.qtc_ms(), 443.4, 2.0), "QTc of 400 ms at 72 bpm is ~443 ms")
+	# Bazett: QTc = QT / sqrt(RR in seconds). 400 ms at 72 bpm -> 438 ms.
+	check(approx(model.qtc_ms(), 400.0 / sqrt(60.0 / 72.0), 2.0),
+		"QTc of 400 ms at 72 bpm is ~438 ms (Bazett)")
 	RhythmPresets.apply(model, "nsr")
 	check(model.preset_name == "Normal sinus rhythm", "default preset name")
 
