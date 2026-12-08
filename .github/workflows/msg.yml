@@ -1,0 +1,16 @@
+name: Message test
+on: workflow_dispatch
+permissions:
+  issues: write
+jobs:
+  msg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post logs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "log line A" > /tmp/x.log
+          echo "log line B" >> /tmp/x.log
+          python3 tools/ci/report.py probe /tmp/x.log
