@@ -4,6 +4,7 @@ extends Control
 
 const ROWS := [
 	["Space", "Pause / resume the trace"],
+	["C", "Open / close the controls panel"],
 	["1 – 9, 0, -, =", "Show lead I … V6 in the strip"],
 	["A", "Enlarge the selected lead"],
 	["R", "Restart the page (re-flow the trace)"],

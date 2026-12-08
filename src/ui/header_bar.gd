@@ -4,6 +4,8 @@ extends PanelContainer
 ## toggles. Vitals are refreshed every frame from [EcgModel], so the numbers
 ## always describe the trace that is playing.
 
+signal controls_requested
+
 var sim: SimState
 
 var _hr_label: Label
@@ -12,6 +14,7 @@ var _pr_label: Label
 var _rhythm_label: Label
 var _play_button: Button
 var _sound_button: Button
+var _controls_button: Button
 var _beat: BeatDot
 
 
@@ -106,6 +109,14 @@ func _build() -> void:
 	_sound_button.tooltip_text = "Toggle heart-sound audio (P)"
 	_sound_button.pressed.connect(_toggle_sound)
 	bar.add_child(_sound_button)
+	_controls_button = Button.new()
+	_controls_button.text = "☰ Controls"
+	_controls_button.custom_minimum_size = Vector2(124, 38)
+	_controls_button.focus_mode = Control.FOCUS_NONE
+	_controls_button.tooltip_text = "Open the control panel (C)"
+	_controls_button.add_theme_font_size_override("font_size", 15)
+	_controls_button.pressed.connect(func() -> void: controls_requested.emit())
+	bar.add_child(_controls_button)
 
 
 func _divider() -> Control:

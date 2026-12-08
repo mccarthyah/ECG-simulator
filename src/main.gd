@@ -1,18 +1,16 @@
 extends Control
-## Application shell: builds the two-column layout (monitor + control rail),
-## owns the shared [SimState], drives the simulation clock and routes keyboard
-## shortcuts.
-
-const MONITOR_MIN_WIDTH := 620.0
+## Application shell: the monitor fills the window (controls live in a modal
+## sheet), owns the shared [SimState], drives the simulation clock and routes
+## keyboard shortcuts.
 
 var sim := SimState.new()
 
 var _monitor: EcgMonitor
 var _header: HeaderBar
-var _panel: ControlPanel
 var _lead_bar: LeadBar
 var _audio: HeartAudio
 var _help: HelpOverlay
+var _sheet: ControlSheet
 var _overlay: CanvasLayer
 
 
@@ -45,7 +43,7 @@ func _build() -> void:
 
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.custom_minimum_size = Vector2(MONITOR_MIN_WIDTH, 0)
+	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_theme_constant_override("separation", 0)
 	body.add_child(left)
 
@@ -59,14 +57,6 @@ func _build() -> void:
 	_lead_bar.setup(sim)
 	left.add_child(_lead_bar)
 
-	var rail := MarginContainer.new()
-	rail.custom_minimum_size = Vector2(390, 0)
-	rail.add_theme_constant_override("margin_left", 1)
-	body.add_child(rail)
-	_panel = ControlPanel.new()
-	_panel.setup(sim)
-	rail.add_child(_panel)
-
 	_audio = HeartAudio.new()
 	_audio.sim = sim
 	add_child(_audio)
@@ -77,6 +67,10 @@ func _build() -> void:
 	_help.visible = false
 	_overlay.add_child(_help)
 	_help.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sheet = ControlSheet.new(sim)
+	_overlay.add_child(_sheet)
+	_sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_header.controls_requested.connect(_sheet.toggle)
 
 
 func _process(delta: float) -> void:
@@ -117,13 +111,17 @@ func _handle_key(key: InputEventKey) -> void:
 		KEY_A:
 			sim.focus_lead = not sim.focus_lead
 			sim.changed.emit()
+		KEY_C:
+			_sheet.toggle()
 		KEY_H:
 			_help.visible = not _help.visible
 		KEY_P:
 			sim.sound_on = not sim.sound_on
 			sim.changed.emit()
 		KEY_ESCAPE:
-			if _help.visible:
+			if _sheet.is_open():
+				_sheet.close()
+			elif _help.visible:
 				_help.visible = false
 			elif sim.focus_lead:
 				sim.focus_lead = false
