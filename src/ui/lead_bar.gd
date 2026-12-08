@@ -27,8 +27,10 @@ func _build() -> void:
 	sb.content_margin_bottom = 8.0
 	add_theme_stylebox_override("panel", sb)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 5)
+	var row := HFlowContainer.new()
+	# Wrap instead of clipping on small (phone-sized) screens.
+	row.add_theme_constant_override("h_separation", 5)
+	row.add_theme_constant_override("v_separation", 6)
 	add_child(row)
 	row.add_child(Widgets.label("LEADS", 12, ClinicalTheme.TEXT_FAINT))
 	var spacer := Control.new()

@@ -56,13 +56,17 @@ R-wave progression.
 | Key | Action |
 | --- | --- |
 | `Space` | Pause / resume |
+| `C` | Open / close the controls panel |
 | `1`–`9`, `0`, `-`, `=` | Select lead (I, II, …, aVF, V1 … V6, rhythm) |
 | `A` | Enlarge the lead view |
 | `R` | Freeze ("caliper") mode: returns the scrolling trace to the first page |
 | `H` | Toggle the help overlay |
 | `P` | Heartbeat audio on/off |
 
-On touch screens, tap a lead button to show it large, and use the panel scroll for controls.
+On touch screens, tap a lead button to show it large, and open the **Controls** sheet
+(top-right button, or `C`) to adjust the model — it is full-screen on narrow windows
+with large tap targets, and a right-hand panel on wide ones. Tap the dimmed backdrop
+or the **✕ Done** button to dismiss it.
 
 ---
 
