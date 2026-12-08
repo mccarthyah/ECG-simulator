@@ -13,7 +13,10 @@ permissions:
   issues: write
 
 concurrency:
-  group: pages
+  # Scope the group to the ref: PR runs and main deployments get separate
+  # locks (and the last push wins per ref). A bare "pages" group let an
+  # unrelated main push cancel an in-progress run from another ref.
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 env:
