@@ -63,6 +63,13 @@ jobs:
           timeout 300 "$GODOT_DIR/godot" --headless --path . \
             --script res://tools/ci/run_tests.gd > /tmp/tests.log 2>&1
           code=$?
+          {
+            echo '### Unit tests'
+            echo '```'
+            head -c 50000 /tmp/tests.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
           python3 tools/ci/report.py tests /tmp/tests.log || true
           cat /tmp/tests.log
           [ $code -eq 0 ] && ! grep -q -E "SCRIPT ERROR|Parse Error|FAIL" /tmp/tests.log
@@ -74,6 +81,13 @@ jobs:
           timeout 300 "$GODOT_DIR/godot" --headless --path . --quit-after 180 \
             > /tmp/run.log 2>&1
           code=$?
+          {
+            echo '### Smoke run'
+            echo '```'
+            head -c 50000 /tmp/run.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
           python3 tools/ci/report.py smoke /tmp/run.log || true
           cat /tmp/run.log
           [ $code -eq 0 ] && ! grep -q -E "SCRIPT ERROR|Parse Error|Failed to load|Invalid" /tmp/run.log

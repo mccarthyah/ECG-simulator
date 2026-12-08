@@ -73,7 +73,7 @@ func _test_presets() -> void:
 		check(model.rhythm == expected[id], "preset %s sets rhythm" % id)
 		check(model.preset_name != "", "preset %s has a name" % id)
 		check(model.preset_description != "", "preset %s has a description" % id)
-	RhythmPresets.apply(model, "mdma_does_not_exist")
+	RhythmPresets.apply(model, "unknown_preset_xyz")
 	check(model.rhythm == EcgModel.Rhythm.NSR, "unknown preset falls back to NSR")
 
 
@@ -121,6 +121,7 @@ func _test_waveform_shape() -> void:
 		max_step = maxf(max_step, absf(v - previous))
 		previous = v
 		t += 0.002
+	print("    max step %.3f" % max_step)
 	check(max_step < 0.6, "waveform has no discontinuities")
 	# aVR should be negative in normal sinus rhythm.
 	var avr := EcgSynth.sample_voltage(model, EcgSynth.Lead.AVR, last, peaks)
