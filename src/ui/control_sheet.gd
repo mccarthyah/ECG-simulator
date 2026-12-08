@@ -40,7 +40,7 @@ func _build() -> void:
 	add_child(dim)
 
 	_panel = PanelContainer.new()
-	_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, false, 0)
+	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = ClinicalTheme.PANEL_BG
@@ -110,7 +110,7 @@ func _relayout() -> void:
 		_panel.offset_top = 0.0
 		_panel.offset_bottom = 0.0
 	else:
-		_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT, false, 0)
+		_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 		_panel.offset_left = -minf(WIDE_WIDTH, vp.x * 0.5)
 		_panel.offset_right = 0.0
