@@ -1,0 +1,8 @@
+[package]
+name = "ecg-core"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic 12-lead ECG model and synthesiser (Rust port of the Godot ECG-simulator core), plus the bundled CC BY 4.0 PTB-XL excerpts."
+
+[dependencies]
+serde_json = "1"

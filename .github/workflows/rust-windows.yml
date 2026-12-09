@@ -1,0 +1,61 @@
+name: Rust (Windows .exe)
+
+# Builds the native Windows port of the simulator on real Windows CI.
+# The sandbox that authored this cannot run a Rust toolchain, so this workflow
+# is the verification path for everything under rust/.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "rust/**"
+      - ".github/workflows/rust-windows.yml"
+  pull_request:
+    paths:
+      - "rust/**"
+      - ".github/workflows/rust-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-core:
+    name: Core synthesiser tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Run the behavioural test suite
+        working-directory: rust
+        run: cargo test -p ecg-core
+
+  windows:
+    name: Windows build & tests
+    runs-on: windows-latest
+    needs: test-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Run the full test suite (incl. embedded examples)
+        working-directory: rust
+        run: cargo test --workspace
+      - name: Build release executable
+        working-directory: rust
+        run: cargo build --release
+      - name: Upload ecg-sim-windows.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecg-sim-windows
+          path: rust/target/release/ecg-sim-windows.exe
+          retention-days: 30

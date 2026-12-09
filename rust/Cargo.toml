@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["ecg_core", "ecg_app"]
+
+[profile.release]
+opt-level = 2
+debug = false

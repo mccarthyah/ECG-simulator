@@ -1,0 +1,15 @@
+[package]
+name = "ecg-app"
+version = "0.1.0"
+edition = "2021"
+description = "ECG Simulator — native Windows (and Linux/macOS) build in Rust/egui. Mirrors the Godot app."
+
+[dependencies]
+ecg-core = { path = "../ecg_core" }
+eframe = "0.38"
+cpal = "0.18"
+serde_json = "1"
+
+[[bin]]
+name = "ecg-sim-windows"
+path = "src/main.rs"
