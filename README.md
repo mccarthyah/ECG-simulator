@@ -104,12 +104,17 @@ No credentialed-DUA corpora (e.g. MIMIC-IV-ECG) are ever bundled.
 │   ├── theme/               # Clinical dark theme (tres)
 │   └── icon.svg
 ├── assets/fonts/            # Inter + JetBrains Mono (SIL OFL, woff for web)
-└── .github/workflows/       # CI: lint/template tests → web export → GitHub Pages
+├── rust/                    # Native Windows port in Rust (see docs/RUST-WINDOWS.md)
+│   ├── ecg_core/            # Pure-Rust synthesiser core (mirrors src/ecg + example library)
+│   └── ecg_app/             # egui/eframe desktop app with cpal lub-dub audio
+└── .github/workflows/       # CI: lint/template tests → web export → GitHub Pages; rust-windows.yml builds the .exe
 ```
 
 The waveform generator is deliberately **engine-agnostic pure GDScript**: no scene-tree
 access, no `_process`, deterministic in time. That means it can be exercised by the same
 script in the browser game and in a headless Godot test run in CI.
+The same engine also exists as a **pure-Rust core** under `rust/` (a line-for-line port)
+powering a native Windows build — see [docs/RUST-WINDOWS.md](docs/RUST-WINDOWS.md).
 
 ---
 
