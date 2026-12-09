@@ -185,9 +185,17 @@ func _example_section() -> Control:
 func _rate_section() -> Control:
 	var card := Widgets.card("Rate")
 	var box := card.body
-	_add_slider(box, "heart_rate", "Ventricular rate", 30.0, 200.0, 1.0, Widgets.fmt_bpm)
-	_add_slider(box, "atrial_rate", "Atrial rate", 180.0, 340.0, 5.0, Widgets.fmt_bpm)
+	_add_slider(box, "heart_rate", "Ventricular rate", 20.0, 250.0, 1.0, Widgets.fmt_bpm)
+	_add_slider(box, "atrial_rate", "Atrial rate", 40.0, 360.0, 2.0, Widgets.fmt_bpm)
 	_add_slider(box, "variability", "Irregularity", 0.0, 0.4, 0.01, Widgets.fmt_percent)
+	var rate_note := Widgets.label(
+		"Ventricular: 20–40 ventricular escape · 40–60 junctional escape · "
+		+ "60–100 normal · 140–250 VT. Atrial is used only by complete heart block "
+		+ "(P-wave march) and atrial flutter (sawtooth): sinus/CHB ≈ 60–100, "
+		+ "flutter ≈ 250–350.",
+		15, ClinicalTheme.TEXT_FAINT)
+	rate_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(rate_note)
 	return card
 
 
