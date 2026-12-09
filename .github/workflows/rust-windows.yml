@@ -3,6 +3,10 @@ name: Rust (Windows .exe)
 # Builds the native Windows port of the simulator on real Windows CI.
 # The sandbox that authored this cannot run a Rust toolchain, so this workflow
 # is the verification path for everything under rust/.
+#
+# When the build fails, the "Emit compiler errors as annotations" step turns
+# the rustc output into workflow annotations so the actual compiler errors are
+# visible without access to the raw job log.
 
 on:
   push:
@@ -47,12 +51,49 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust
-      - name: Run the full test suite (incl. embedded examples)
+      - name: Test & build release (log captured for annotations)
         working-directory: rust
-        run: cargo test --workspace
-      - name: Build release executable
+        shell: pwsh
+        run: |
+          cargo test --workspace 2>&1 | Tee-Object -FilePath build.log
+          $test_code = $LASTEXITCODE
+          cargo build --release 2>&1 | Tee-Object -FilePath build.log -Append
+          $build_code = $LASTEXITCODE
+          if ($test_code -ne 0) { exit $test_code }
+          if ($build_code -ne 0) { exit $build_code }
+      - name: Emit compiler errors as annotations
+        if: failure()
         working-directory: rust
-        run: cargo build --release
+        shell: python
+        run: |
+          import re
+
+          def esc(text: str) -> str:
+              return text.replace("%", "%25").replace("\r", " ").replace("\n", " ")[:3000]
+
+          try:
+              with open("build.log", "rb") as f:
+                  lines = f.read().decode("utf-8", "replace").splitlines()
+          except OSError:
+              print("::error::build.log was not produced")
+              raise SystemExit(0)
+
+          error_pat = re.compile(r"^(error(\[|:|\s)|warning: unused|aborting|could not compile)")
+          loc_pat = re.compile(r"^\s+-->")
+          count = 0
+          for line in lines:
+              if error_pat.match(line):
+                  print(f"::error::{esc(line)}", flush=True)
+                  count += 1
+                  if count >= 40:
+                      break
+          count = 0
+          for line in lines:
+              if loc_pat.match(line):
+                  print(f"::warning::{esc(line.strip())}", flush=True)
+                  count += 1
+                  if count >= 40:
+                      break
       - name: Upload ecg-sim-windows.exe
         uses: actions/upload-artifact@v4
         with:
